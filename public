@@ -1,1 +1,902 @@
+<!DOCTYPE html>
+<html lang="pl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BUMPNET — Katalog Serwerów Discord i Autobump</title>
+  <style>
+    :root {
+      --bg: #0d0f15;
+      --panel: #151822;
+      --panel-2: #1c202e;
+      --border: #272d40;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #5865f2;
+      --accent-hover: #4752c4;
+      --green: #2ecc71;
+      --gold: #f1c40f;
+    }
 
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: rgba(21, 24, 34, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent), #7c85ff);
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+    }
+
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .user-chip img { width: 24px; height: 24px; border-radius: 50%; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .btn:hover { background: var(--accent-hover); }
+    .btn-sm { padding: 7px 12px; font-size: 0.82rem; border-radius: 8px; }
+    .btn-ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: #252b3d; }
+    .btn-success { background: #229954; }
+    .btn-success:hover { background: #1e8449; }
+
+    .hero { padding: 40px 0 22px; text-align: center; }
+
+    .hero h1 {
+      font-size: clamp(1.9rem, 4vw, 2.7rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .hero p { color: var(--muted); max-width: 680px; margin: 0 auto 24px; }
+
+    .add-banner {
+      background: linear-gradient(135deg, rgba(88, 101, 242, 0.16), rgba(46, 204, 113, 0.08));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .steps-mini {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: #d1d5db;
+    }
+
+    .step-pill {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .stat-label { color: var(--muted); font-size: 0.82rem; margin-bottom: 4px; }
+    .stat-value { font-size: 1.45rem; font-weight: 800; }
+
+    .dashboard-section {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    .manage-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .manage-select, .manage-textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .manage-select { padding: 8px 10px; }
+    .manage-textarea { min-height: 82px; resize: vertical; padding: 10px 12px; }
+    .manage-select:focus, .manage-textarea:focus { border-color: var(--accent); }
+
+    .manage-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .categories-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .cat-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .cat-btn.active, .cat-btn:hover {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 22px;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 240px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .search-input:focus { border-color: var(--accent); }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 24px;
+      padding-bottom: 56px;
+    }
+
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .servers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .server-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .server-card:hover {
+      transform: translateY(-2px);
+      border-color: #3e4866;
+    }
+
+    .server-head { display: flex; align-items: center; gap: 12px; }
+
+    .server-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 13px;
+      background: var(--panel-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+    }
+
+    .server-icon img { width: 100%; height: 100%; object-fit: cover; }
+    .server-name { font-weight: 700; font-size: 1.03rem; word-break: break-word; }
+    .server-meta { color: var(--muted); font-size: 0.82rem; }
+    .server-desc { color: #d1d5db; font-size: 0.9rem; white-space: pre-line; }
+
+    .badges-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .tag-pill {
+      font-size: 0.75rem;
+      color: #c7ceff;
+      background: rgba(88, 101, 242, 0.16);
+      border: 1px solid rgba(88, 101, 242, 0.35);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .countdown-pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(241, 196, 15, 0.14);
+      color: var(--gold);
+      border: 1px solid rgba(241, 196, 15, 0.35);
+    }
+
+    .countdown-pill.ready {
+      background: rgba(46, 204, 113, 0.14);
+      color: var(--green);
+      border-color: rgba(46, 204, 113, 0.35);
+    }
+
+    .server-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .pill {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .sidebar-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      height: fit-content;
+    }
+
+    .sidebar-title { font-weight: 700; font-size: 1rem; margin-bottom: 14px; }
+
+    .bumper-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(42, 48, 66, 0.6);
+      font-size: 0.88rem;
+      gap: 8px;
+    }
+
+    .bumper-row:last-child { border-bottom: none; }
+    .points { color: var(--gold); font-weight: 700; white-space: nowrap; }
+
+    .empty {
+      background: var(--panel);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 32px;
+      text-align: center;
+      color: var(--muted);
+      grid-column: 1 / -1;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 12, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .detail-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .detail-box-label { font-size: 0.76rem; color: var(--muted); }
+    .detail-box-val { font-size: 1rem; font-weight: 700; margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <span class="brand-badge">BUMPNET</span>
+        <span>Katalog Serwerów</span>
+      </div>
+      <div id="navActions" class="nav-actions">
+        <a id="inviteBtn" class="btn btn-ghost" href="#" target="_blank" rel="noopener">➕ Dodaj serwer</a>
+        <a id="loginBtn" class="btn" href="/auth/discord">Zaloguj przez Discord</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Znajdź Serwer lub Wypromuj Swój</h1>
+      <p>Katalog serwerów Discord powiązany z automatycznym autobumpem, licznikiem czasu do kolejnego podbicia i rankingiem graczy.</p>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Serwery w sieci</div>
+          <div id="statServers" class="stat-value">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Łącznie członków</div>
+          <div id="statMembers" class="stat-value">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Łącznie bumpów</div>
+          <div id="statBumps" class="stat-value">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Wysłane reklamy</div>
+          <div id="statAds" class="stat-value">0</div>
+        </div>
+      </div>
+
+      <div class="add-banner">
+        <div style="text-align:left;">
+          <strong style="font-size:1.05rem;">🚀 Chcesz dodać swój serwer do katalogu?</strong>
+          <div class="steps-mini">
+            <span class="step-pill">1. Dodaj bota na serwer</span>
+            <span class="step-pill">2. Wpisz <code>/setup</code> i włącz autobump</span>
+            <span class="step-pill">3. Ustaw kategorię i opis tutaj</span>
+          </div>
+        </div>
+        <a id="heroInviteBtn" class="btn" href="#" target="_blank" rel="noopener">➕ Dodaj bota na serwer</a>
+      </div>
+    </section>
+
+    <section id="dashboardSection" class="dashboard-section" style="display: none;">
+      <h2 style="font-size: 1.2rem;">⚙️ Twoje Serwery (Dodawanie i Edycja Wizytówki)</h2>
+      <p class="server-meta">Wybierz kategorię i opis partnerstwa dla swoich serwerów.</p>
+      <div id="managedServersGrid" class="dashboard-grid"></div>
+    </section>
+
+    <div id="categoriesBar" class="categories-bar"></div>
+
+    <div class="toolbar">
+      <input id="searchInput" class="search-input" type="search" placeholder="Szukaj serwera po nazwie, kategorii, opisie lub ID..." />
+      <div style="display:flex; gap:8px;">
+        <button id="sortRecent" class="btn">🕒 Najnowsze bumpy</button>
+        <button id="sortMembers" class="btn btn-ghost">👥 Najwięcej osób</button>
+      </div>
+    </div>
+
+    <div class="layout">
+      <section id="serversGrid" class="servers-grid">
+        <div class="empty">Ładowanie serwerów z MongoDB...</div>
+      </section>
+
+      <aside class="sidebar-card">
+        <div class="sidebar-title">👑 TOP Bumperzy</div>
+        <div id="bumpersList">Ładowanie rankingu...</div>
+      </aside>
+    </div>
+  </main>
+
+  <div id="serverModal" class="modal-backdrop" onclick="handleBackdropClick(event)">
+    <div class="modal-card">
+      <div class="modal-top">
+        <div class="server-head">
+          <div id="modalIcon" class="server-icon"></div>
+          <div>
+            <div id="modalName" class="server-name" style="font-size:1.2rem;"></div>
+            <div id="modalId" class="server-meta"></div>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-ghost" onclick="closeServerModal()">✕</button>
+      </div>
+
+      <div class="badges-row" style="margin-top:0;">
+        <span id="modalCategory" class="tag-pill"></span>
+        <span id="modalCountdown" class="countdown-pill"></span>
+      </div>
+
+      <p id="modalDesc" class="server-desc"></p>
+
+      <div class="detail-grid">
+        <div class="detail-box">
+          <div class="detail-box-label">👥 Członkowie</div>
+          <div id="modalMembers" class="detail-box-val">0</div>
+        </div>
+        <div class="detail-box">
+          <div class="detail-box-label">🚀 Łącznie bumpów</div>
+          <div id="modalBumps" class="detail-box-val">0</div>
+        </div>
+        <div class="detail-box">
+          <div class="detail-box-label">🕒 Ostatni bump</div>
+          <div id="modalLastBump" class="detail-box-val">-</div>
+        </div>
+        <div class="detail-box">
+          <div class="detail-box-label">⏱️ Następny bump za</div>
+          <div id="modalNextBump" class="detail-box-val">-</div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:10px; padding-top:6px;">
+        <button class="btn btn-ghost" onclick="closeServerModal()">Zamknij</button>
+        <a id="modalJoinBtn" class="btn" href="#" target="_blank" rel="noopener">Dołącz do serwera</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentSort = 'recent';
+    let currentCategory = 'Wszystkie';
+    let searchTimer = null;
+    let activeModalGuildId = null;
+    const serversById = new Map();
+
+    function getNextBumpInfo(srv) {
+      const intervalMs = (srv.intervalMinutes || 120) * 60 * 1000;
+      const lastRun = srv.lastRun || 0;
+      if (!lastRun) {
+        return { ready: true, label: '⏳ Gotowy do bumpa', text: 'Gotowy teraz!' };
+      }
+      const remainingMs = (lastRun + intervalMs) - Date.now();
+      if (remainingMs <= 0) {
+        return { ready: true, label: '⏳ Gotowy do bumpa', text: 'Gotowy teraz!' };
+      }
+      const totalSec = Math.floor(remainingMs / 1000);
+      const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return {
+        ready: false,
+        label: `⏱️ Za ${h}:${m}:${s}`,
+        text: `${h}h ${m}m ${s}s`
+      };
+    }
+
+    function formatRelativeTime(ts) {
+      if (!ts) return 'brak bumpa';
+      const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (diffSec < 60) return `${diffSec}s temu`;
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin}m temu`;
+      return `${Math.floor(diffMin / 60)}h temu`;
+    }
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderIconContent(srv) {
+      if (srv.icon) {
+        return `<img src="${escapeHtml(srv.icon)}" alt="${escapeHtml(srv.name)}" />`;
+      }
+      return escapeHtml((srv.name || 'S').slice(0, 2).toUpperCase());
+    }
+
+    function openServerModal(guildId) {
+      const srv = serversById.get(guildId);
+      if (!srv) return;
+      activeModalGuildId = guildId;
+
+      document.getElementById('modalIcon').innerHTML = renderIconContent(srv);
+      document.getElementById('modalName').textContent = srv.name;
+      document.getElementById('modalId').textContent = `ID: ${srv.guildId}`;
+      document.getElementById('modalCategory').textContent = srv.category;
+      document.getElementById('modalDesc').textContent = srv.description;
+      document.getElementById('modalMembers').textContent = String(srv.memberCount || 0);
+      document.getElementById('modalBumps').textContent = String(srv.bumpCount || 0);
+      document.getElementById('modalLastBump').textContent = formatRelativeTime(srv.lastRun);
+
+      const joinBtn = document.getElementById('modalJoinBtn');
+      if (srv.inviteUrl) {
+        joinBtn.href = srv.inviteUrl;
+        joinBtn.style.display = 'inline-flex';
+      } else {
+        joinBtn.style.display = 'none';
+      }
+
+      updateModalCountdown(srv);
+      document.getElementById('serverModal').classList.add('open');
+    }
+
+    function updateModalCountdown(srv) {
+      if (!srv) return;
+      const cd = getNextBumpInfo(srv);
+      const pill = document.getElementById('modalCountdown');
+      pill.textContent = cd.label;
+      pill.classList.toggle('ready', cd.ready);
+      document.getElementById('modalNextBump').textContent = cd.text;
+    }
+
+    function closeServerModal() {
+      activeModalGuildId = null;
+      document.getElementById('serverModal').classList.remove('open');
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target.id === 'serverModal') closeServerModal();
+    }
+
+    function updateLiveCountdowns() {
+      document.querySelectorAll('[data-countdown-id]').forEach((el) => {
+        const gid = el.getAttribute('data-countdown-id');
+        const srv = serversById.get(gid);
+        if (!srv) return;
+        const cd = getNextBumpInfo(srv);
+        el.textContent = cd.label;
+        el.classList.toggle('ready', cd.ready);
+      });
+
+      if (activeModalGuildId) {
+        updateModalCountdown(serversById.get(activeModalGuildId));
+      }
+    }
+
+    function renderCategories(categories) {
+      const bar = document.getElementById('categoriesBar');
+      bar.innerHTML = categories.map(cat => {
+        const activeClass = cat === currentCategory ? 'cat-btn active' : 'cat-btn';
+        return `<button class="${activeClass}" onclick="selectCategory('${escapeHtml(cat)}')">${escapeHtml(cat)}</button>`;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      currentCategory = cat;
+      loadOverview();
+    }
+
+    async function saveServerSettings(guildId) {
+      const textarea = document.getElementById(`desc_${guildId}`);
+      const select = document.getElementById(`cat_${guildId}`);
+      const statusEl = document.getElementById(`status_${guildId}`);
+
+      statusEl.textContent = 'Zapisywanie...';
+      statusEl.style.color = '#9ca3af';
+
+      const res = await fetch(`/api/servers/${encodeURIComponent(guildId)}/settings`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          description: textarea.value,
+          category: select.value
+        })
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        statusEl.textContent = `❌ ${data.error || 'Błąd zapisu'}`;
+        statusEl.style.color = '#e74c3c';
+        return;
+      }
+
+      statusEl.textContent = '✅ Zapisano!';
+      statusEl.style.color = '#2ecc71';
+      await loadOverview();
+    }
+
+    async function logout() {
+      await fetch('/auth/logout', { method: 'POST' });
+      window.location.reload();
+    }
+
+    async function loadSession() {
+      const res = await fetch('/api/me');
+      const data = await res.json();
+      if (!data.loggedIn) return;
+
+      const navActions = document.getElementById('navActions');
+      const inviteHref = document.getElementById('inviteBtn')?.href || '#';
+      const avatarHtml = data.user.avatar ? `<img src="${escapeHtml(data.user.avatar)}" alt="" />` : '';
+
+      navActions.innerHTML = `
+        <a id="inviteBtn" class="btn btn-ghost" href="${escapeHtml(inviteHref)}" target="_blank" rel="noopener">➕ Dodaj serwer</a>
+        <div class="user-chip">${avatarHtml}<span>${escapeHtml(data.user.username)}</span></div>
+        <button class="btn btn-ghost" onclick="logout()">Wyloguj</button>
+      `;
+
+      const dash = document.getElementById('dashboardSection');
+      const grid = document.getElementById('managedServersGrid');
+      dash.style.display = 'block';
+
+      if (!data.managedServers.length) {
+        grid.innerHTML = '<div class="server-meta">Brak serwerów z uprawnieniami Administratora.</div>';
+        return;
+      }
+
+      const categories = data.categories || ['Społeczność', 'Gaming', 'Anime', 'Ekonomia / Sklep', 'Technologia'];
+
+      grid.innerHTML = data.managedServers.map((srv) => {
+        if (!srv.hasBot) {
+          return `
+            <div class="manage-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <strong>${escapeHtml(srv.name)}</strong>
+                <span class="server-meta">Brak bota</span>
+              </div>
+              <p class="server-meta">Dodaj bota na ten serwer, aby włączyć autobump i dodać serwer do katalogu.</p>
+              <a class="btn btn-sm" href="${escapeHtml(srv.inviteUrl)}" target="_blank" rel="noopener">➕ Dodaj bota na ten serwer</a>
+            </div>
+          `;
+        }
+
+        const optionsHtml = categories.map(cat =>
+          `<option value="${escapeHtml(cat)}" ${srv.category === cat ? 'selected' : ''}>${escapeHtml(cat)}</option>`
+        ).join('');
+
+        const statusBadge = srv.enabled
+          ? '<span style="color:#2ecc71;">🟢 Aktywny w katalogu</span>'
+          : '<span style="color:#e74c3c;">🔴 Włącz autobump w /setup</span>';
+
+        return `
+          <div class="manage-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <strong>${escapeHtml(srv.name)}</strong>
+              <span class="server-meta">${statusBadge}</span>
+            </div>
+            <select id="cat_${escapeHtml(srv.guildId)}" class="manage-select">${optionsHtml}</select>
+            <textarea
+              id="desc_${escapeHtml(srv.guildId)}"
+              class="manage-textarea"
+              maxlength="300"
+              placeholder="Opis serwera (max 300 znaków, bez linków discord.gg)..."
+            >${escapeHtml(srv.partnerDescription || '')}</textarea>
+            <div class="manage-footer">
+              <span id="status_${escapeHtml(srv.guildId)}" class="server-meta">Max 300 znaków</span>
+              <button class="btn btn-sm btn-success" onclick="saveServerSettings('${escapeHtml(srv.guildId)}')">💾 Zapisz</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function loadOverview() {
+      const q = encodeURIComponent(document.getElementById('searchInput').value.trim());
+      const cat = encodeURIComponent(currentCategory);
+      const res = await fetch(`/api/overview?q=${q}&category=${cat}&sort=${currentSort}`);
+      const data = await res.json();
+
+      if (data.categories) renderCategories(data.categories);
+
+      const inviteBtn = document.getElementById('inviteBtn');
+      const heroInviteBtn = document.getElementById('heroInviteBtn');
+      if (inviteBtn) inviteBtn.href = data.inviteUrl;
+      if (heroInviteBtn) heroInviteBtn.href = data.inviteUrl;
+
+      document.getElementById('statServers').textContent = data.stats.serversCount;
+      document.getElementById('statMembers').textContent = data.stats.totalMembers;
+      document.getElementById('statBumps').textContent = data.stats.totalBumpsSent;
+      document.getElementById('statAds').textContent = data.stats.partnerPostsSent;
+
+      serversById.clear();
+      (data.servers || []).forEach(srv => serversById.set(srv.guildId, srv));
+
+      const grid = document.getElementById('serversGrid');
+      if (!data.servers.length) {
+        grid.innerHTML = '<div class="empty">Brak aktywnych serwerów spełniających kryteria.</div>';
+      } else {
+        grid.innerHTML = data.servers.map((srv) => {
+          const cd = getNextBumpInfo(srv);
+          const joinBtn = srv.inviteUrl
+            ? `<a class="btn btn-sm" href="${escapeHtml(srv.inviteUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Dołącz</a>`
+            : `<span class="server-meta">Brak linku</span>`;
+
+          return `
+            <article class="server-card" onclick="openServerModal('${escapeHtml(srv.guildId)}')">
+              <div>
+                <div class="server-head">
+                  <div class="server-icon">${renderIconContent(srv)}</div>
+                  <div>
+                    <div class="server-name">${escapeHtml(srv.name)}</div>
+                    <div class="server-meta">👥 ${srv.memberCount} osób • 🚀 ${srv.bumpCount} bumpów</div>
+                  </div>
+                </div>
+                <div class="badges-row">
+                  <span class="tag-pill">${escapeHtml(srv.category)}</span>
+                  <span class="countdown-pill ${cd.ready ? 'ready' : ''}" data-countdown-id="${escapeHtml(srv.guildId)}">${escapeHtml(cd.label)}</span>
+                </div>
+                <p class="server-desc" style="margin-top:10px;">${escapeHtml(srv.description)}</p>
+              </div>
+              <div class="server-footer">
+                <span class="pill">Ostatni bump: ${formatRelativeTime(srv.lastRun)}</span>
+                ${joinBtn}
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      const bumpersEl = document.getElementById('bumpersList');
+      if (!data.topBumpers.length) {
+        bumpersEl.innerHTML = '<div class="server-meta">Brak graczy w rankingu.</div>';
+      } else {
+        bumpersEl.innerHTML = data.topBumpers.map((u, idx) => {
+          const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+          return `
+            <div class="bumper-row">
+              <span>${medal} <strong>${escapeHtml(u.username)}</strong> <span class="server-meta">(${u.bumps} bumpów)</span></span>
+              <span class="points">${u.points} pkt</span>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    document.getElementById('searchInput').addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(loadOverview, 200);
+    });
+
+    document.getElementById('sortRecent').addEventListener('click', () => {
+      currentSort = 'recent';
+      document.getElementById('sortRecent').classList.remove('btn-ghost');
+      document.getElementById('sortMembers').classList.add('btn-ghost');
+      loadOverview();
+    });
+
+    document.getElementById('sortMembers').addEventListener('click', () => {
+      currentSort = 'members';
+      document.getElementById('sortMembers').classList.remove('btn-ghost');
+      document.getElementById('sortRecent').classList.add('btn-ghost');
+      loadOverview();
+    });
+
+    (async () => {
+      await loadOverview();
+      await loadSession();
+      setInterval(updateLiveCountdowns, 1000);
+      setInterval(loadOverview, 30000);
+    })();
+  </script>
+</body>
+</html>
