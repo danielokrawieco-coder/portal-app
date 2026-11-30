@@ -67,22 +67,6 @@
       font-size: 0.82rem;
     }
 
-    .nav-actions { display: flex; align-items: center; gap: 10px; }
-
-    .user-chip {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.88rem;
-      font-weight: 600;
-    }
-
-    .user-chip img { width: 24px; height: 24px; border-radius: 50%; }
-
     .btn {
       display: inline-flex;
       align-items: center;
@@ -104,8 +88,6 @@
     .btn-sm { padding: 7px 12px; font-size: 0.82rem; border-radius: 8px; }
     .btn-ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
     .btn-ghost:hover { background: #252b3d; }
-    .btn-success { background: #229954; }
-    .btn-success:hover { background: #1e8449; }
 
     .hero { padding: 40px 0 22px; text-align: center; }
 
@@ -163,53 +145,6 @@
 
     .stat-label { color: var(--muted); font-size: 0.82rem; margin-bottom: 4px; }
     .stat-value { font-size: 1.45rem; font-weight: 800; }
-
-    .dashboard-section {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 24px;
-    }
-
-    .dashboard-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
-      gap: 16px;
-      margin-top: 14px;
-    }
-
-    .manage-card {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .manage-select, .manage-textarea {
-      width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
-      font-family: inherit;
-      font-size: 0.9rem;
-      outline: none;
-    }
-
-    .manage-select { padding: 8px 10px; }
-    .manage-textarea { min-height: 82px; resize: vertical; padding: 10px 12px; }
-    .manage-select:focus, .manage-textarea:focus { border-color: var(--accent); }
-
-    .manage-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
 
     .categories-bar {
       display: flex;
@@ -454,10 +389,7 @@
         <span class="brand-badge">BUMPNET</span>
         <span>Katalog Serwerów</span>
       </div>
-      <div id="navActions" class="nav-actions">
-        <a id="inviteBtn" class="btn btn-ghost" href="#" target="_blank" rel="noopener">➕ Dodaj serwer</a>
-        <a id="loginBtn" class="btn" href="/auth/discord">Zaloguj przez Discord</a>
-      </div>
+      <a id="inviteBtn" class="btn" href="#" target="_blank" rel="noopener">➕ Dodaj serwer</a>
     </div>
   </header>
 
@@ -491,17 +423,11 @@
           <div class="steps-mini">
             <span class="step-pill">1. Dodaj bota na serwer</span>
             <span class="step-pill">2. Wpisz <code>/setup</code> i włącz autobump</span>
-            <span class="step-pill">3. Ustaw kategorię i opis tutaj</span>
+            <span class="step-pill">3. Ustaw opis przez przycisk „Opis partnerstwa”</span>
           </div>
         </div>
         <a id="heroInviteBtn" class="btn" href="#" target="_blank" rel="noopener">➕ Dodaj bota na serwer</a>
       </div>
-    </section>
-
-    <section id="dashboardSection" class="dashboard-section" style="display: none;">
-      <h2 style="font-size: 1.2rem;">⚙️ Twoje Serwery (Dodawanie i Edycja Wizytówki)</h2>
-      <p class="server-meta">Wybierz kategorię i opis partnerstwa dla swoich serwerów.</p>
-      <div id="managedServersGrid" class="dashboard-grid"></div>
     </section>
 
     <div id="categoriesBar" class="categories-bar"></div>
@@ -696,110 +622,6 @@
       loadOverview();
     }
 
-    async function saveServerSettings(guildId) {
-      const textarea = document.getElementById(`desc_${guildId}`);
-      const select = document.getElementById(`cat_${guildId}`);
-      const statusEl = document.getElementById(`status_${guildId}`);
-
-      statusEl.textContent = 'Zapisywanie...';
-      statusEl.style.color = '#9ca3af';
-
-      const res = await fetch(`/api/servers/${encodeURIComponent(guildId)}/settings`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          description: textarea.value,
-          category: select.value
-        })
-      });
-      const data = await res.json();
-
-      if (!res.ok) {
-        statusEl.textContent = `❌ ${data.error || 'Błąd zapisu'}`;
-        statusEl.style.color = '#e74c3c';
-        return;
-      }
-
-      statusEl.textContent = '✅ Zapisano!';
-      statusEl.style.color = '#2ecc71';
-      await loadOverview();
-    }
-
-    async function logout() {
-      await fetch('/auth/logout', { method: 'POST' });
-      window.location.reload();
-    }
-
-    async function loadSession() {
-      const res = await fetch('/api/me');
-      const data = await res.json();
-      if (!data.loggedIn) return;
-
-      const navActions = document.getElementById('navActions');
-      const inviteHref = document.getElementById('inviteBtn')?.href || '#';
-      const avatarHtml = data.user.avatar ? `<img src="${escapeHtml(data.user.avatar)}" alt="" />` : '';
-
-      navActions.innerHTML = `
-        <a id="inviteBtn" class="btn btn-ghost" href="${escapeHtml(inviteHref)}" target="_blank" rel="noopener">➕ Dodaj serwer</a>
-        <div class="user-chip">${avatarHtml}<span>${escapeHtml(data.user.username)}</span></div>
-        <button class="btn btn-ghost" onclick="logout()">Wyloguj</button>
-      `;
-
-      const dash = document.getElementById('dashboardSection');
-      const grid = document.getElementById('managedServersGrid');
-      dash.style.display = 'block';
-
-      if (!data.managedServers.length) {
-        grid.innerHTML = '<div class="server-meta">Brak serwerów z uprawnieniami Administratora.</div>';
-        return;
-      }
-
-      const categories = data.categories || ['Społeczność', 'Gaming', 'Anime', 'Ekonomia / Sklep', 'Technologia'];
-
-      grid.innerHTML = data.managedServers.map((srv) => {
-        if (!srv.hasBot) {
-          return `
-            <div class="manage-card">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                <strong>${escapeHtml(srv.name)}</strong>
-                <span class="server-meta">Brak bota</span>
-              </div>
-              <p class="server-meta">Dodaj bota na ten serwer, aby włączyć autobump i dodać serwer do katalogu.</p>
-              <a class="btn btn-sm" href="${escapeHtml(srv.inviteUrl)}" target="_blank" rel="noopener">➕ Dodaj bota na ten serwer</a>
-            </div>
-          `;
-        }
-
-        const optionsHtml = categories.map(cat =>
-          `<option value="${escapeHtml(cat)}" ${srv.category === cat ? 'selected' : ''}>${escapeHtml(cat)}</option>`
-        ).join('');
-
-        const statusBadge = srv.enabled
-          ? '<span style="color:#2ecc71;">🟢 Aktywny w katalogu</span>'
-          : '<span style="color:#e74c3c;">🔴 Włącz autobump w /setup</span>';
-
-        return `
-          <div class="manage-card">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-              <strong>${escapeHtml(srv.name)}</strong>
-              <span class="server-meta">${statusBadge}</span>
-            </div>
-            <select id="cat_${escapeHtml(srv.guildId)}" class="manage-select">${optionsHtml}</select>
-            <textarea
-              id="desc_${escapeHtml(srv.guildId)}"
-              class="manage-textarea"
-              maxlength="300"
-              placeholder="Opis serwera (max 300 znaków, bez linków discord.gg)..."
-            >${escapeHtml(srv.partnerDescription || '')}</textarea>
-            <div class="manage-footer">
-              <span id="status_${escapeHtml(srv.guildId)}" class="server-meta">Max 300 znaków</span>
-              <button class="btn btn-sm btn-success" onclick="saveServerSettings('${escapeHtml(srv.guildId)}')">💾 Zapisz</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
     async function loadOverview() {
       const q = encodeURIComponent(document.getElementById('searchInput').value.trim());
       const cat = encodeURIComponent(currentCategory);
@@ -893,7 +715,6 @@
 
     (async () => {
       await loadOverview();
-      await loadSession();
       setInterval(updateLiveCountdowns, 1000);
       setInterval(loadOverview, 30000);
     })();
